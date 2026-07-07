@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>MedScan – Patient Care</title>
+<link rel="manifest" href="manifest.json"/>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+
+<!-- Stylesheets -->
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/scanner.css"/>
+<link rel="stylesheet" href="css/auth.css"/>
+</head>
+<body>
+
+<!-- ==================== AUTH OVERLAY ==================== -->
+<div id="authOverlay">
+  <div class="auth-card">
+    <div class="auth-top">
+      <div class="auth-logo">M+</div>
+      <h2>Welcome to MedScan</h2>
+      <p>Your trusted medicine information companion</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('signin')">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+    </div>
+    <div class="auth-body">
+      <!-- SIGN IN -->
+      <div class="auth-form active" id="signinForm">
+        <div id="signinError" class="auth-error"></div>
+        <div class="auth-field">
+          <label>Email address</label>
+          <input type="email" id="siEmail" placeholder="you@example.com" autocomplete="email"/>
+        </div>
+        <div class="auth-field">
+          <label>Password</label>
+          <input type="password" id="siPassword" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doSignIn()"/>
+        </div>
+        <button class="auth-submit" onclick="doSignIn()">Sign In →</button>
+        <p class="auth-divider">Don't have an account? <a href="#" onclick="switchAuthTab('signup');return false" style="color:var(--teal);font-weight:600">Sign up free</a></p>
+        <p class="auth-footer-note">⚠️ MedScan provides information for educational purposes only. Not a substitute for professional medical advice.</p>
+      </div>
+      <!-- SIGN UP -->
+      <div class="auth-form" id="signupForm">
+        <div id="signupError" class="auth-error"></div>
+        <div id="signupSuccess" class="auth-success"></div>
+        <div class="auth-field">
+          <label>Full name</label>
+          <input type="text" id="suName" placeholder="Your full name" autocomplete="name"/>
+        </div>
+        <div class="auth-field">
+          <label>Email address</label>
+          <input type="email" id="suEmail" placeholder="you@example.com" autocomplete="email"/>
+        </div>
+        <div class="auth-field">
+          <label>Password</label>
+          <input type="password" id="suPassword" placeholder="Minimum 6 characters" autocomplete="new-password"/>
+        </div>
+        <div class="auth-field">
+          <label>Confirm password</label>
+          <input type="password" id="suConfirm" placeholder="Repeat your password" autocomplete="new-password" onkeydown="if(event.key==='Enter')doSignUp()"/>
+        </div>
+        <button class="auth-submit" onclick="doSignUp()">Create Account →</button>
+        <p class="auth-divider">Already have an account? <a href="#" onclick="switchAuthTab('signin');return false" style="color:var(--teal);font-weight:600">Sign in</a></p>
+        <p class="auth-footer-note">By signing up you agree that this app stores data locally on your device only. No data is sent to any server.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- USER MENU DROPDOWN -->
+<div class="user-menu" id="userMenu">
+  <div class="user-menu-header">
+    <div class="user-menu-name" id="umName">—</div>
+    <div class="user-menu-email" id="umEmail">—</div>
+  </div>
+  <button class="user-menu-item" onclick="closeUserMenu()">👤 My Profile</button>
+  <button class="user-menu-item danger" onclick="doSignOut()">🚪 Sign Out</button>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-left">
+    <button class="hamburger" onclick="openMobileNav()" aria-label="Open menu">☰</button>
+    <a class="nav-logo" onclick="showPage('home')">
+      <div class="logo-icon">M+</div>
+      <span class="logo-text">MedScan</span>
+    </a>
+  </div>
+  <ul class="nav-tabs">
+    <li><a href="#" onclick="showPage('home')" data-page="home" class="active">Home</a></li>
+    <li><a href="#" onclick="showPage('search')" data-page="search">Search</a></li>
+    <li><a href="#" onclick="showPage('interactions')" data-page="interactions">Interactions</a></li>
+    <li><a href="#" onclick="showPage('dosage')" data-page="dosage">Dosage Calc</a></li>
+    <li><a href="#" onclick="showPage('reminders')" data-page="reminders">Reminders</a></li>
+    <li><a href="#" onclick="showPage('expiry')" data-page="expiry">Expiry</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" id="btn-hi" onclick="setLang('hi')">HI</button>
+    <button class="lang-btn" id="btn-mr" onclick="setLang('mr')">MR</button>
+    <button class="btn-install" id="userMenuBtn" onclick="toggleUserMenu()" style="display:none">👤 Account</button>
+  </div>
+</nav>
+
+<!-- MOBILE NAV DRAWER (slides from LEFT) -->
+<div class="mobile-nav" id="mobileNav" onclick="closeMobileNavBg(event)">
+  <div class="mobile-drawer">
+    <div class="mobile-drawer-head">
+      <div class="mobile-drawer-logo">
+        <div class="logo-icon">M+</div>
+        <span>MedScan</span>
+      </div>
+      <button class="mobile-close" onclick="closeMobileNav()">✕</button>
+    </div>
+    <div class="mobile-nav-items">
+      <button class="mobile-nav-item active" onclick="showPage('home');closeMobileNav()">
+        <span class="nav-icon">🏠</span> Home
+      </button>
+      <button class="mobile-nav-item" onclick="showPage('search');closeMobileNav()">
+        <span class="nav-icon">🔍</span> Search Medicines
+      </button>
+      <button class="mobile-nav-item" onclick="openScannerModal();closeMobileNav()">
+        <span class="nav-icon">📷</span> Scan by Photo
+      </button>
+      <button class="mobile-nav-item" onclick="showPage('interactions');closeMobileNav()">
+        <span class="nav-icon">🔗</span> Interactions
+      </button>
+      <button class="mobile-nav-item" onclick="showPage('dosage');closeMobileNav()">
+        <span class="nav-icon">⚖️</span> Dosage Calculator
+      </button>
+      <button class="mobile-nav-item" onclick="showPage('reminders');closeMobileNav()">
+        <span class="nav-icon">⏰</span> Reminders
+      </button>
+      <button class="mobile-nav-item" onclick="showPage('expiry');closeMobileNav()">
+        <span class="nav-icon">📅</span> Expiry Tracker
+      </button>
+    </div>
+    <div class="mobile-drawer-foot">
+      <button class="lang-btn active" id="mbtn-en" onclick="setLang('en');updateMobileLang('en')">EN</button>
+      <button class="lang-btn" id="mbtn-hi" onclick="setLang('hi');updateMobileLang('hi')">HI</button>
+      <button class="lang-btn" id="mbtn-mr" onclick="setLang('mr');updateMobileLang('mr')">MR</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== IMAGE SCANNER MODAL ==================== -->
+<div class="scanner-modal-overlay" id="scannerModal">
+  <div class="scanner-modal">
+    <div class="scanner-head">
+      <div>
+        <h3>📷 Medicine Scanner</h3>
+        <p>Upload or take a photo of your medicine — AI will identify it</p>
+      </div>
+      <button class="scanner-close" onclick="closeScannerModal()">✕</button>
+    </div>
+    <div class="scanner-body">
+      <div class="scan-upload-zone" id="scanUploadZone" onclick="document.getElementById('scanFileInput').click()">
+        <input type="file" id="scanFileInput" accept="image/*" onchange="onScanFileSelected(event)" onclick="event.stopPropagation()"/>
+        <img id="scanPreviewImg" alt="Preview"/>
+        <div id="scanUploadPlaceholder">
+          <div class="scan-upload-icon">🖼️</div>
+          <div class="scan-upload-title">Upload medicine photo</div>
+          <div class="scan-upload-sub">Tap to choose from gallery · JPG, PNG, WEBP</div>
+        </div>
+      </div>
+      <div class="scan-or">or</div>
+      <button class="btn-camera" onclick="openCamera()">📸 Take photo with camera</button>
+      <input type="file" id="scanCameraInput" accept="image/*" capture="environment" style="display:none" onchange="onScanFileSelected(event)"/>
+      <div class="scan-err" id="scanErr"></div>
+      <div class="scan-loading" id="scanLoading">
+        <div class="scan-spin"></div>
+        <p style="color:#6c3de8;font-weight:600;font-size:0.9rem">AI is analysing your medicine…</p>
+        <p style="color:var(--muted);font-size:0.8rem;margin-top:4px">Powered by Claude Vision</p>
+      </div>
+      <div class="scan-result-box" id="scanResultBox">
+        <div class="scan-result-label">✅ Medicine identified</div>
+        <div class="scan-result-name" id="scanResultName"></div>
+        <div class="scan-result-info" id="scanResultInfo"></div>
+        <div class="scan-result-actions">
+          <button class="btn-scan-search" onclick="searchFromScan()">🔍 Search this medicine</button>
+          <button class="btn-sm" onclick="resetScanner()">↺ Scan another</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ALARM MODAL ==================== -->
+<div class="modal-overlay" id="alarmModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>⏰ Dose Reminder</h3>
+      <button class="modal-close-btn" onclick="closeAlarm()">✕</button>
+    </div>
+    <div class="modal-body" id="alarmBody">Time to take your medicine.</div>
+    <div class="modal-foot">
+      <button class="btn-sm" onclick="closeAlarm()">Dismiss</button>
+      <button class="btn-primary" onclick="markAlarmTaken()">Mark as Taken ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== HOME PAGE ==================== -->
+<div id="page-home" class="page active" style="padding:0;max-width:100%">
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-badge"><span class="badge-dot"></span> Powered by OpenFDA + RxNav Live APIs</div>
+        <h1>Your trusted guide to <em>medicines</em> — live, accurate &amp; free</h1>
+        <p class="hero-sub" id="hero-sub-text">Search real medicine data from the FDA database, check drug interactions, track expiry dates, and set dose reminders — all in one PWA.</p>
+        <div class="hero-cta">
+          <button class="btn-hero" onclick="showPage('search')">🔍 Search Medicines</button>
+          <button class="btn-ghost" onclick="showPage('reminders')">⏰ Set Reminder</button>
+        </div>
+        <div class="hero-scan-row">
+          <button class="btn-hero-scan" onclick="openScannerModal()">📷 Scan Medicine by Photo</button>
+        </div>
+      </div>
+      <div class="search-card">
+        <h3 id="sc-title">Find a medicine</h3>
+        <div class="search-row">
+          <span>💊</span>
+          <input id="heroSearchInput" type="text" placeholder="Aspirin, Metformin, Ibuprofen…" onkeydown="if(event.key==='Enter')heroSearch()"/>
+          <button class="search-btn" onclick="heroSearch()">Search</button>
+        </div>
+        <p class="tag-label" id="sc-tag-label">Common medicines:</p>
+        <div class="quick-tags">
+          <button class="tag" onclick="heroSearchTerm('aspirin')">Aspirin</button>
+          <button class="tag" onclick="heroSearchTerm('metformin')">Metformin</button>
+          <button class="tag" onclick="heroSearchTerm('ibuprofen')">Ibuprofen</button>
+          <button class="tag" onclick="heroSearchTerm('amoxicillin')">Amoxicillin</button>
+          <button class="tag" onclick="heroSearchTerm('atorvastatin')">Atorvastatin</button>
+          <button class="tag" onclick="heroSearchTerm('paracetamol')">Paracetamol</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats band -->
+  <div class="stats-band">
+    <div class="stats-grid">
+      <div class="stat-item"><div class="stat-num">150K+</div><div class="stat-label">Medicines in database</div></div>
+      <div class="stat-item"><div class="stat-num">Live</div><div class="stat-label">FDA data, updated daily</div></div>
+      <div class="stat-item"><div class="stat-num">Free</div><div class="stat-label">No subscription needed</div></div>
+      <div class="stat-item"><div class="stat-num">Safe</div><div class="stat-label">Data stays on your device</div></div>
+    </div>
+  </div>
+
+  <!-- Home content -->
+  <div style="max-width:1100px;margin:0 auto;padding:2.5rem 2rem">
+    <!-- Emergency -->
+    <div class="emergency-banner">
+      <div>
+        <h3 style="font-family:var(--font-head);font-size:1.3rem;margin-bottom:4px">🚨 Medical Emergency?</h3>
+        <p style="font-size:0.88rem;opacity:.9">Call emergency services immediately. Do not rely on this app in emergencies.</p>
+      </div>
+      <button class="btn-emergency" onclick="window.open('tel:112')">📞 Call 112</button>
+    </div>
+
+    <!-- Categories -->
+    <h2 class="sec-title" id="cat-title">Browse by category</h2>
+    <p class="sec-sub" id="cat-sub">Quick access to common medicine types.</p>
+    <div class="cat-grid">
+      <div class="cat-card" onclick="heroSearchTerm('antibiotic')"><div class="cat-icon">🦠</div><div class="cat-name" id="cat-anti">Antibiotics</div><div class="cat-count">Common infections</div></div>
+      <div class="cat-card" onclick="heroSearchTerm('painkiller')"><div class="cat-icon">💊</div><div class="cat-name" id="cat-pain">Painkillers</div><div class="cat-count">Pain relief</div></div>
+      <div class="cat-card" onclick="heroSearchTerm('antidiabetic')"><div class="cat-icon">🩸</div><div class="cat-name" id="cat-diab">Diabetes</div><div class="cat-count">Blood sugar</div></div>
+      <div class="cat-card" onclick="heroSearchTerm('antihypertensive')"><div class="cat-icon">❤️</div><div class="cat-name" id="cat-heart">Heart</div><div class="cat-count">BP &amp; cardiac</div></div>
+      <div class="cat-card" onclick="heroSearchTerm('antihistamine')"><div class="cat-icon">🌿</div><div class="cat-name" id="cat-alle">Allergy</div><div class="cat-count">Antihistamines</div></div>
+      <div class="cat-card" onclick="heroSearchTerm('antacid')"><div class="cat-icon">🫃</div><div class="cat-name" id="cat-dige">Digestive</div><div class="cat-count">Gut health</div></div>
+    </div>
+
+    <!-- News -->
+    <h2 class="sec-title" style="margin-top:2.5rem">Health &amp; medicine news</h2>
+    <p class="sec-sub">Latest updates from the world of medicine and healthcare.</p>
+    <div class="news-grid">
+      <div class="news-card"><div class="news-img" style="background:#e0f5ef">🧬</div><div class="news-body"><p class="news-tag">Research</p><p class="news-title">New guidelines for antibiotic use in respiratory infections</p><p class="news-date">May 15, 2026</p></div></div>
+      <div class="news-card"><div class="news-img" style="background:#e6f0ff">💉</div><div class="news-body"><p class="news-tag">Vaccines</p><p class="news-title">WHO recommends updated booster schedule for high-risk groups</p><p class="news-date">May 12, 2026</p></div></div>
+      <div class="news-card"><div class="news-img" style="background:#fff0e6">❤️</div><div class="news-body"><p class="news-tag">Cardiology</p><p class="news-title">Early statin therapy shows significant benefits in young adults</p><p class="news-date">May 10, 2026</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SEARCH PAGE ==================== -->
+<div id="page-search" class="page">
+  <h2 class="sec-title" id="search-page-title">Search medicines</h2>
+  <p class="sec-sub" id="search-page-sub">Live data from the OpenFDA drug database. Search any medicine by brand or generic name.</p>
+  <div class="api-note">ℹ️ Data is fetched live from <strong>api.fda.gov</strong> (US FDA) — real, authoritative medicine information with no manual entry needed.</div>
+  <div class="search-row" style="margin-bottom:.8rem;max-width:600px">
+    <span>🔍</span>
+    <input id="searchPageInput" type="text" placeholder="Search medicine name…" onkeydown="if(event.key==='Enter')searchMedicines()"/>
+    <button class="search-btn" onclick="searchMedicines()">Search</button>
+  </div>
+  <div class="scan-btn-wrap">
+    <button class="btn-scan" onclick="openScannerModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      📷 Scan Medicine by Photo
+    </button>
+    <span style="font-size:0.8rem;color:var(--muted)">AI-powered · Take or upload a photo</span>
+  </div>
+  <div id="searchResults"></div>
+  <div id="detailView" class="detail-view">
+    <button class="back-btn" onclick="closeDetail()">← Back to results</button>
+    <div class="detail-header" id="detailHeader"></div>
+    <div style="background:var(--white);border-radius:var(--radius) var(--radius) 0 0;border:1px solid var(--border);border-bottom:none;margin-top:1.5rem">
+      <div class="detail-tabs" id="detailTabs">
+        <button class="detail-tab active" onclick="showTab('overview')">Overview</button>
+        <button class="detail-tab" onclick="showTab('dosage')">Dosage</button>
+        <button class="detail-tab" onclick="showTab('sideeffects')">Side Effects</button>
+        <button class="detail-tab" onclick="showTab('interactions')">Interactions</button>
+        <button class="detail-tab" onclick="showTab('precautions')">Precautions</button>
+        <button class="detail-tab" onclick="showTab('image')">My Image</button>
+      </div>
+    </div>
+    <div id="tabOverview" class="tab-panel active"></div>
+    <div id="tabDosage" class="tab-panel"></div>
+    <div id="tabSideeffects" class="tab-panel"></div>
+    <div id="tabInteractions" class="tab-panel"></div>
+    <div id="tabPrecautions" class="tab-panel"></div>
+    <div id="tabImage" class="tab-panel"></div>
+  </div>
+</div>
+
+<!-- ==================== INTERACTIONS PAGE ==================== -->
+<div id="page-interactions" class="page">
+  <h2 class="sec-title" id="int-title">Drug interaction checker</h2>
+  <p class="sec-sub" id="int-sub">Check if two medicines are safe to take together using the RxNav API.</p>
+  <div class="api-note">ℹ️ Interaction data fetched from <strong>rxnav.nlm.nih.gov</strong> — NIH National Library of Medicine drug interaction API.</div>
+  <div class="interact-layout">
+    <div class="interact-form-card">
+      <h3 id="int-form-title">Check interaction</h3>
+      <div class="field" style="margin-bottom:1rem">
+        <label id="int-d1-label">First medicine</label>
+        <input class="field input" id="drug1" style="padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:0.9rem;outline:none;background:var(--bg)" type="text" placeholder="e.g. aspirin"/>
+      </div>
+      <div class="field" style="margin-bottom:1.5rem">
+        <label id="int-d2-label">Second medicine</label>
+        <input class="field input" id="drug2" style="padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:0.9rem;outline:none;background:var(--bg)" type="text" placeholder="e.g. warfarin"/>
+      </div>
+      <button class="btn-primary" style="width:100%;border-radius:var(--radius-sm)" onclick="checkInteraction()" id="int-check-btn">Check interaction →</button>
+      <p style="font-size:0.75rem;color:var(--muted);margin-top:1rem">Try: aspirin + warfarin, metformin + alcohol, atorvastatin + clarithromycin</p>
+    </div>
+    <div class="interact-result-card" id="interactResult">
+      <div style="font-size:2.5rem;margin-bottom:1rem">🔬</div>
+      <p style="color:var(--muted);font-size:0.88rem;max-width:200px">Enter two medicines and press Check to view interaction details.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== DOSAGE PAGE ==================== -->
+<div id="page-dosage" class="page">
+  <h2 class="sec-title" id="dos-title">Paediatric dosage calculator</h2>
+  <p class="sec-sub" id="dos-sub">Weight-based dosage guide for common medicines in children. Always confirm with your doctor.</p>
+  <div class="dosage-grid">
+    <div class="dosage-card">
+      <h4>💊 Paracetamol</h4>
+      <div class="range-row"><label>Weight <span class="range-val" id="p-w-val">20 kg</span></label><input type="range" min="3" max="70" value="20" step="1" oninput="calcP()"></div>
+      <div class="range-row"><label>Dose <span class="range-val" id="p-d-val">15 mg/kg</span></label><input type="range" min="10" max="20" value="15" step="1" oninput="calcP()"></div>
+      <div class="dose-result"><div class="dose-result-label">Recommended dose</div><div class="dose-result-val" id="p-total">300 mg</div><div style="font-size:0.78rem;color:var(--teal-dark);margin-top:3px">Every 4–6 hrs · Max 4 doses/day</div></div>
+      <div class="dose-warning">⚠️ Guide only. Confirm with pharmacist or doctor.</div>
+    </div>
+    <div class="dosage-card">
+      <h4>🔴 Ibuprofen</h4>
+      <div class="range-row"><label>Weight <span class="range-val" id="ib-w-val">20 kg</span></label><input type="range" min="5" max="60" value="20" step="1" oninput="calcIb()"></div>
+      <div class="range-row"><label>Dose <span class="range-val" id="ib-d-val">7 mg/kg</span></label><input type="range" min="5" max="10" value="7" step="1" oninput="calcIb()"></div>
+      <div class="dose-result"><div class="dose-result-label">Recommended dose</div><div class="dose-result-val" id="ib-total">140 mg</div><div style="font-size:0.78rem;color:var(--teal-dark);margin-top:3px">Every 6–8 hrs · Max 3 doses/day</div></div>
+      <div class="dose-warning">⚠️ Not for children under 3 months.</div>
+    </div>
+    <div class="dosage-card">
+      <h4>🦠 Amoxicillin</h4>
+      <div class="range-row"><label>Weight <span class="range-val" id="am-w-val">20 kg</span></label><input type="range" min="5" max="50" value="20" step="1" oninput="calcAm()"></div>
+      <div class="range-row"><label>Dose <span class="range-val" id="am-d-val">25 mg/kg</span></label><input type="range" min="20" max="40" value="25" step="1" oninput="calcAm()"></div>
+      <div class="dose-result"><div class="dose-result-label">Total daily dose</div><div class="dose-result-val" id="am-total">500 mg/day</div><div style="font-size:0.78rem;color:var(--teal-dark);margin-top:3px">Divided in 2–3 doses/day</div></div>
+      <div class="dose-warning">⚠️ Complete full course. Check for penicillin allergy.</div>
+    </div>
+    <div class="dosage-card">
+      <h4>🌿 Cetirizine</h4>
+      <div class="range-row"><label>Age <span class="range-val" id="ce-a-val">6 years</span></label><input type="range" min="2" max="17" value="6" step="1" oninput="calcCe()"></div>
+      <div class="dose-result"><div class="dose-result-label">Recommended dose</div><div class="dose-result-val" id="ce-total">5 mg</div><div style="font-size:0.78rem;color:var(--teal-dark);margin-top:3px">Once daily</div></div>
+      <div class="dose-warning">⚠️ Not recommended under 2 years.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== REMINDERS PAGE ==================== -->
+<div id="page-reminders" class="page">
+  <h2 class="sec-title" id="rem-title">Dose reminders</h2>
+  <p class="sec-sub" id="rem-sub">Set daily medicine reminders. You'll get a browser notification at the scheduled time.</p>
+  <div class="reminder-top">
+    <div class="field"><label id="rem-med-label">Medicine name</label><input type="text" id="remMed" placeholder="e.g. Metformin 500mg"/></div>
+    <div class="field"><label id="rem-time-label">Time</label><input type="time" id="remTime" value="08:00"/></div>
+    <div class="field"><label id="rem-freq-label">Frequency</label>
+      <select id="remFreq">
+        <option value="daily">Daily</option>
+        <option value="twice">Twice a day</option>
+        <option value="weekly">Weekly</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="addReminder()" id="rem-add-btn">+ Add reminder</button>
+  </div>
+  <div id="missedBanner"></div>
+  <div class="reminder-cards" id="reminderCards"><div class="empty"><div class="empty-icon">⏰</div><p>No reminders yet. Add your first dose reminder above.</p></div></div>
+</div>
+
+<!-- ==================== EXPIRY PAGE ==================== -->
+<div id="page-expiry" class="page">
+  <h2 class="sec-title" id="exp-title">Expiry tracker</h2>
+  <p class="sec-sub" id="exp-sub">Track your medicines' expiry dates and get alerts for expiring stock.</p>
+  <div class="reminder-top">
+    <div class="field"><label>Medicine name</label><input type="text" id="expMed" placeholder="e.g. Pantoprazole 40mg"/></div>
+    <div class="field"><label>Expiry date</label><input type="date" id="expDate"/></div>
+    <div class="field"><label>Quantity</label><input type="text" id="expQty" placeholder="e.g. 30 tablets"/></div>
+    <button class="btn-primary" onclick="addExpiry()">+ Add medicine</button>
+  </div>
+  <div class="expiry-grid" id="expiryGrid"><div class="empty"><div class="empty-icon">📅</div><p>No medicines tracked yet. Add your first item above.</p></div></div>
+</div>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-disclaimer">⚠️ MedScan provides information for educational and informational purposes only. Always consult a qualified healthcare professional before starting, stopping or changing any medication. In an emergency, call 112 immediately.</div>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <h3>MedScan</h3>
+        <p>Your trusted medicine information companion. Live FDA data, drug interaction checker, dose reminders and more — all free.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Features</h4>
+        <a href="#" onclick="showPage('search')">Medicine Search</a>
+        <a href="#" onclick="showPage('interactions')">Interactions</a>
+        <a href="#" onclick="showPage('dosage')">Dosage Calc</a>
+        <a href="#" onclick="showPage('reminders')">Reminders</a>
+      </div>
+      <div class="footer-col">
+        <h4>Data Sources</h4>
+        <a href="https://open.fda.gov" target="_blank">OpenFDA</a>
+        <a href="https://rxnav.nlm.nih.gov" target="_blank">RxNav / NIH</a>
+      </div>
+      <div class="footer-col">
+        <h4>Languages</h4>
+        <a href="#" onclick="setLang('en')">English</a>
+        <a href="#" onclick="setLang('hi')">हिंदी</a>
+        <a href="#" onclick="setLang('mr')">मराठी</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 MedScan. Not for medical advice.</span>
+      <span>Made with ❤️ for India</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ==================== SCRIPTS ==================== -->
+<script src="js/auth.js"></script>
+<script src="js/state.js"></script>
+<script src="js/lang.js"></script>
+<script src="js/search.js"></script>
+<script src="js/interactions.js"></script>
+<script src="js/dosage.js"></script>
+<script src="js/reminders.js"></script>
+<script src="js/expiry.js"></script>
+<script src="js/scanner.js"></script>
+<script src="js/init.js"></script>
+
+</body>
+</html>

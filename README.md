@@ -8,11 +8,6 @@ A free, mobile-friendly medicine information web app powered by OpenFDA, RxNav, 
 
 
 
-### Option 2 — GitHub Pages (free, permanent)
-1. Create a new GitHub repository
-2. Upload all files keeping the folder structure
-3. Go to Settings → Pages → Deploy from `main` branch
-4. Your site is live at `https://yourusername.github.io/medscan`
 
 
 
